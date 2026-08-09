@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Pitanje za tebe 🌙</title>
+<style>
+  :root{
+    --night-1: #241531;
+    --night-2: #3a2150;
+    --rose: #ec5f82;
+    --rose-deep: #c93f66;
+    --gold: #f3c979;
+    --lavender: #cbb2f0;
+    --cream: #fbefe4;
+    --mono: 'Space Mono', monospace;
+  }
+
+  @font-face {
+    font-family: 'FrauncesFallback';
+    src: local('Georgia');
+  }
+
+  *{ box-sizing: border-box; }
+
+  html, body{
+    margin:0;
+    padding:0;
+    height:100%;
+    width:100%;
+    overflow:hidden;
+    background: radial-gradient(ellipse at 50% -10%, var(--night-2), var(--night-1) 60%);
+    font-family: Georgia, 'Times New Roman', serif;
+    color: var(--cream);
+  }
+
+  #stars{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+  }
+  .star{
+    position:absolute;
+    background: var(--cream);
+    border-radius:50%;
+    opacity:0.6;
+    animation: twinkle 3.5s ease-in-out infinite;
+  }
+  @keyframes twinkle{
+    0%,100%{ opacity:0.15; }
+    50%{ opacity:0.85; }
+  }
+
+  .stage{
+    position:relative;
+    z-index:1;
+    height:100%;
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 24px;
+  }
+
+  .card{
+    width:100%;
+    max-width: 480px;
+    text-align:center;
+    display:none;
+    animation: rise 0.6s cubic-bezier(.2,.8,.2,1) forwards;
+  }
+  .card.active{ display:block; }
+
+  @keyframes rise{
+    from{ opacity:0; transform: translateY(18px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+
+  .eyebrow{
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--lavender);
+    margin-bottom: 14px;
+    opacity: 0.85;
+  }
+
+  h1{
+    font-size: clamp(28px, 6vw, 40px);
+    line-height: 1.15;
+    margin: 0 0 12px;
+    font-weight: 400;
+    color: var(--cream);
+  }
+  h1 em{
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  p.sub{
+    font-family: 'Georgia', serif;
+    font-style: italic;
+    font-size: 16px;
+    color: var(--lavender);
+    margin: 0 0 40px;
+    opacity: 0.9;
+  }
+
+  .btn-row{
+    position: relative;
+    display:flex;
+    gap: 18px;
+    justify-content:center;
+    align-items:center;
+    flex-wrap: wrap;
+    min-height: 140px;
+  }
+
+  button{
+    font-family: 'Georgia', serif;
+    font-size: 18px;
+    padding: 16px 34px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn-yes{
+    background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+    color: var(--cream);
+    box-shadow: 0 8px 24px rgba(201, 63, 102, 0.45);
+    font-size: 19px;
+    letter-spacing: 0.3px;
+  }
+  .btn-yes:hover{ transform: translateY(-2px) scale(1.03); }
+  .btn-yes:active{ transform: scale(0.97); }
+
+  .btn-no{
+    position: relative;
+    background: transparent;
+    color: var(--lavender);
+    border: 1.5px solid rgba(203,178,240,0.5);
+    font-size: 16px;
+  }
+
+  .option-btn{
+    background: rgba(251,239,228,0.06);
+    border: 1.5px solid rgba(243,201,121,0.4);
+    color: var(--cream);
+    font-size: 17px;
+    padding: 18px 30px;
+    min-width: 160px;
+  }
+  .option-btn:hover{
+    background: rgba(243,201,121,0.14);
+    border-color: var(--gold);
+    transform: translateY(-2px);
+  }
+
+  .grid-options{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 420px){
+    .grid-options{ grid-template-columns: 1fr; }
+  }
+
+  .time-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 8px;
+  }
+  @media (max-width: 420px){
+    .time-grid{ grid-template-columns: 1fr 1fr; }
+  }
+  .time-btn{
+    font-family: var(--mono);
+    font-size: 16px;
+    padding: 16px 10px;
+  }
+
+  .taunt{
+    position: absolute;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--gold);
+    opacity: 0;
+    white-space: nowrap;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .taunt.show{ opacity: 0.9; }
+
+  .counter{
+    margin-top: 22px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--lavender);
+    opacity: 0.55;
+    letter-spacing: 1px;
+  }
+
+  .final-heart{
+    font-size: 54px;
+    margin-bottom: 18px;
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{ transform: scale(1); }
+    50%{ transform: scale(1.12); }
+  }
+
+  .summary{
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--gold);
+    background: rgba(243,201,121,0.08);
+    border: 1px solid rgba(243,201,121,0.3);
+    border-radius: 14px;
+    padding: 14px 20px;
+    margin: 22px 0 0;
+    display:inline-block;
+  }
+
+  .heart-burst{
+    position: fixed;
+    pointer-events: none;
+    font-size: 20px;
+    z-index: 5;
+    animation: floatUp 1.4s ease-out forwards;
+  }
+  @keyframes floatUp{
+    0%{ opacity: 1; transform: translateY(0) scale(0.6) rotate(0deg); }
+    100%{ opacity: 0; transform: translateY(-120px) scale(1.1) rotate(20deg); }
+  }
+
+  .progress{
+    display:flex;
+    gap: 6px;
+    justify-content:center;
+    margin-bottom: 28px;
+  }
+  .dot{
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(203,178,240,0.3);
+    transition: background 0.3s ease;
+  }
+  .dot.on{ background: var(--gold); }
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+
+<div class="stage">
+
+  <!-- PAGE 1 -->
+  <div class="card active" id="page1">
+    <div class="eyebrow">Za Dolores, od Tina</div>
+    <h1>Dolores, bi li išla sa mnom, Tinom, na <em>spoj</em>?</h1>
+    <p class="sub">samo jedan gumb ovdje stvarno radi kako treba...</p>
+    <div class="btn-row" id="btnRow1">
+      <button class="btn-yes" onclick="goTo('page2')">Da 💫</button>
+      <button class="btn-no" id="noBtn">Ne</button>
+      <span class="taunt" id="taunt">ups</span>
+    </div>
+    <div class="counter" id="dodgeCounter"></div>
+  </div>
+
+  <!-- PAGE 2: dinner or cinema -->
+  <div class="card" id="page2">
+    <div class="progress"><span class="dot on"></span><span class="dot"></span><span class="dot"></span></div>
+    <div class="eyebrow">Korak 1 od 2</div>
+    <h1>Dolores, što ti se više <em>ide</em>?</h1>
+    <p class="sub">biraj slobodno, oba su dobra plana</p>
+    <div class="grid-options">
+      <button class="option-btn" onclick="chooseType('Večera')">🍝 Večera</button>
+      <button class="option-btn" onclick="chooseType('Kino')">🎬 Kino</button>
+    </div>
+  </div>
+
+  <!-- PAGE 3: time -->
+  <div class="card" id="page3">
+    <div class="progress"><span class="dot on"></span><span class="dot on"></span><span class="dot"></span></div>
+    <div class="eyebrow">Korak 2 od 2</div>
+    <h1>U koliko <em>sati</em>?</h1>
+    <p class="sub">reci Tinu kad da te pokupi / dođe</p>
+    <div class="time-grid">
+      <button class="option-btn time-btn" onclick="chooseTime('18:00')">18:00</button>
+      <button class="option-btn time-btn" onclick="chooseTime('19:00')">19:00</button>
+      <button class="option-btn time-btn" onclick="chooseTime('20:00')">20:00</button>
+      <button class="option-btn time-btn" onclick="chooseTime('21:00')">21:00</button>
+    </div>
+  </div>
+
+  <!-- PAGE 4: confirmation -->
+  <div class="card" id="page4">
+    <div class="progress"><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span></div>
+    <div class="final-heart">💗</div>
+    <h1>Vidimo se onda, Dolores!</h1>
+    <p class="sub">Tino jedva čeka</p>
+    <div class="summary" id="summaryText"></div>
+  </div>
+
+</div>
+
+<script>
+  // ambient stars
+  const starsContainer = document.getElementById('stars');
+  const starCount = 60;
+  for(let i=0;i<starCount;i++){
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random()*2 + 1;
+    s.style.width = size+'px';
+    s.style.height = size+'px';
+    s.style.left = Math.random()*100+'%';
+    s.style.top = Math.random()*100+'%';
+    s.style.animationDelay = (Math.random()*3.5)+'s';
+    starsContainer.appendChild(s);
+  }
+
+  function goTo(id){
+    document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  let chosenType = '';
+  let chosenTime = '';
+
+  function chooseType(type){
+    chosenType = type;
+    goTo('page3');
+  }
+
+  function chooseTime(time){
+    chosenTime = time;
+    document.getElementById('summaryText').textContent =
+      (chosenType === 'Kino' ? '🎬 Kino' : '🍝 Večera') + '  ·  ' + chosenTime;
+    goTo('page4');
+    burstHearts();
+  }
+
+  function burstHearts(){
+    const emojis = ['💗','✨','💫','🌙'];
+    for(let i=0;i<14;i++){
+      setTimeout(()=>{
+        const h = document.createElement('div');
+        h.className = 'heart-burst';
+        h.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+        h.style.left = (45 + Math.random()*10) + 'vw';
+        h.style.top = (60 + Math.random()*10) + 'vh';
+        document.body.appendChild(h);
+        setTimeout(()=> h.remove(), 1500);
+      }, i*80);
+    }
+  }
+
+  // dodging "No" button logic
+  const noBtn = document.getElementById('noBtn');
+  const btnRow = document.getElementById('btnRow1');
+  const taunt = document.getElementById('taunt');
+  const counterEl = document.getElementById('dodgeCounter');
+  let dodgeCount = 0;
+
+  const taunts = [
+    'nema šanse 😅',
+    'probaj ponovno',
+    'skoro pa',
+    'ne baš',
+    'blizu si bio/bila',
+    'hehe ne',
+    'druga runda?',
+    'ipak ne',
+  ];
+
+  function dodge(){
+    dodgeCount++;
+    const rowRect = btnRow.getBoundingClientRect();
+    const btnRect = noBtn.getBoundingClientRect();
+
+    const maxX = Math.max(rowRect.width - btnRect.width - 8, 40);
+    const maxY = Math.max(rowRect.height - btnRect.height - 8, 40);
+
+    const newX = Math.random() * maxX;
+    const newY = Math.random() * maxY;
+
+    noBtn.style.position = 'absolute';
+    noBtn.style.left = newX + 'px';
+    noBtn.style.top = newY + 'px';
+
+    taunt.textContent = taunts[Math.floor(Math.random()*taunts.length)];
+    taunt.style.left = (newX) + 'px';
+    taunt.style.top = (newY - 22) + 'px';
+    taunt.classList.add('show');
+    setTimeout(()=> taunt.classList.remove('show'), 900);
+
+    if(dodgeCount >= 3){
+      counterEl.textContent = 'pokušaja bijega: ' + dodgeCount;
+    }
+
+    // slowly shrink font a touch after many tries, but never impossible
+    const shrink = Math.max(0.82, 1 - dodgeCount*0.015);
+    noBtn.style.transform = 'scale(' + shrink + ')';
+  }
+
+  noBtn.addEventListener('mouseenter', dodge);
+  noBtn.addEventListener('touchstart', function(e){
+    e.preventDefault();
+    dodge();
+  }, {passive:false});
+  noBtn.addEventListener('click', function(e){
+    // in case someone manages a click, still dodge rather than let it "work"
+    e.preventDefault();
+    dodge();
+  });
+</script>
+
+</body>
+</html>
